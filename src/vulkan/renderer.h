@@ -6,6 +6,7 @@
 typedef struct vulkan_renderer {
     int enable_validation_layers;
     VkInstance instance;
+    VkPhysicalDevice physicalDevice;
     VkDebugUtilsMessengerEXT debugMessenger;
 } vulkan_renderer;
 

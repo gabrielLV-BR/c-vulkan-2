@@ -1,12 +1,12 @@
 #include "layers.h"
 
 #include "include.h"
-#include "../../error.h"
+#include "../error.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-void vulkan_helper_print_layers() {
+void vulkan_print_layers() {
     uint32_t layerPropertyCount;
     vkEnumerateInstanceLayerProperties(&layerPropertyCount, NULL);
 
@@ -24,7 +24,7 @@ void vulkan_helper_print_layers() {
     free(layerProperties);
 }
 
-bool vulkan_helper_check_required_layers(const char **layers, int layerCount) {
+bool vulkan_check_required_layers(const char **layers, int layerCount) {
     int i, j, found;
     uint32_t layerPropertyCount;
     

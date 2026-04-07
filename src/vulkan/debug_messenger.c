@@ -1,9 +1,9 @@
 #include "debug_messenger.h"
 
 #include <memory.h>
-#include "../../error.h"
+#include "../error.h"
 
-VkBool32 vulkan_helper_debug_callback(
+VkBool32 vulkan_debug_callback(
     VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
     VkDebugUtilsMessageTypeFlagsEXT messageTypes,
     const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
@@ -16,7 +16,7 @@ VkBool32 vulkan_helper_debug_callback(
     return VK_FALSE;
 }
 
-void vulkan_helper_init_debug_messenger_create_info(VkDebugUtilsMessengerCreateInfoEXT *debugMessengerCreate) {
+void vulkan_init_debug_messenger_create_info(VkDebugUtilsMessengerCreateInfoEXT *debugMessengerCreate) {
     debugMessengerCreate->sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
     debugMessengerCreate->messageSeverity =
         VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
@@ -26,13 +26,13 @@ void vulkan_helper_init_debug_messenger_create_info(VkDebugUtilsMessengerCreateI
         = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
         | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
         | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
-    debugMessengerCreate->pfnUserCallback = vulkan_helper_debug_callback;
+    debugMessengerCreate->pfnUserCallback = vulkan_debug_callback;
     debugMessengerCreate->pNext = NULL;
     debugMessengerCreate->pUserData = NULL;
     debugMessengerCreate->flags = 0;
 }
 
-VkResult vulkan_helper_create_debug_utils_messenger(
+VkResult vulkan_create_debug_utils_messenger(
     VkInstance instance,
     const VkDebugUtilsMessengerCreateInfoEXT *debugMessengerCreate,
     const VkAllocationCallbacks *allocationCallbacks,
@@ -51,7 +51,7 @@ VkResult vulkan_helper_create_debug_utils_messenger(
     return _createFunc(instance, debugMessengerCreate, allocationCallbacks, debugMessenger);
 }
 
-void vulkan_helper_destroy_debug_utils_messenger(
+void vulkan_destroy_debug_utils_messenger(
     VkInstance instance, 
     VkDebugUtilsMessengerEXT debugMessenger,
     const VkAllocationCallbacks *allocationCallbacks

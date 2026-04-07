@@ -4,14 +4,12 @@
 #include <memory.h>
 
 #include "include.h"
-#include "helper/extensions.h"
-#include "helper/layers.h"
-#include "helper/debug_messenger.h"
+#include "extensions.h"
+#include "layers.h"
+#include "device.h"
+#include "debug_messenger.h"
 
 #include "../error.h"
-
-#define OK 1
-#define ERROR 0
 
 const int VALIDATION_LAYER_COUNT = 1;
 const char *VALIDATION_LAYERS[] = {
@@ -41,9 +39,9 @@ int _create_vulkan_instance(VkInstance *instance) {
     app_info.pApplicationName = "Learning Vulkan";
 
     uint32_t requiredExtensionCount;
-    const char **requiredExtensions = vulkan_helper_get_required_extensions(&requiredExtensionCount);
+    const char **requiredExtensions = vulkan_get_required_extensions(&requiredExtensionCount);
 
-    if (!vulkan_helper_check_required_extensions(requiredExtensions, requiredExtensionCount)) {
+    if (!vulkan_check_required_extensions(requiredExtensions, requiredExtensionCount)) {
         error("Could not find support for all required extensions");
         goto CLEANUP;
     }
@@ -55,13 +53,13 @@ int _create_vulkan_instance(VkInstance *instance) {
     instance_create.ppEnabledExtensionNames = requiredExtensions;
 
     #ifndef NDEBUG
-    vulkan_helper_check_required_layers(VALIDATION_LAYERS, VALIDATION_LAYER_COUNT);
+    vulkan_check_required_layers(VALIDATION_LAYERS, VALIDATION_LAYER_COUNT);
 
     instance_create.enabledLayerCount = VALIDATION_LAYER_COUNT;
     instance_create.ppEnabledLayerNames = VALIDATION_LAYERS;
 
     VkDebugUtilsMessengerCreateInfoEXT debugMessengerCreate;
-    vulkan_helper_init_debug_messenger_create_info(&debugMessengerCreate);
+    vulkan_init_debug_messenger_create_info(&debugMessengerCreate);
 
     instance_create.pNext = &debugMessengerCreate;
     #endif
@@ -83,15 +81,53 @@ int _create_vulkan_debug_messenger(
 ) {
     #ifndef NDEBUG
     VkDebugUtilsMessengerCreateInfoEXT debugMessengerCreate;
-    vulkan_helper_init_debug_messenger_create_info(&debugMessengerCreate);
+    vulkan_init_debug_messenger_create_info(&debugMessengerCreate);
 
-    VK_ASSERT(vulkan_helper_create_debug_utils_messenger(
+    VK_ASSERT(vulkan_create_debug_utils_messenger(
         instance,
         &debugMessengerCreate,
         NULL,
         debugMessenger), "Could not create debug messenger");
     #endif
 
+    return OK;
+}
+
+int _pick_physical_device(VkInstance instance, VkPhysicalDevice *physicalDevice) {
+    uint32_t physicalDeviceCount;
+    VkResult result = VK_ERROR_UNKNOWN;
+    VkPhysicalDevice *physicalDevices = NULL;
+    vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, NULL);
+
+    if (physicalDevices == 0) {
+        error("No physical devices available");
+        return ERROR;
+    }
+
+    physicalDevices = malloc(sizeof(VkPhysicalDevice) * physicalDeviceCount);
+    vkEnumeratePhysicalDevices(instance, &physicalDeviceCount, physicalDevices);
+
+    int i;
+    int bestScore = 0;
+    int bestDeviceIndex = 0;
+
+    for (i = 0; i < physicalDeviceCount; i++) {
+        int score = vulkan_rank_device_suitability(physicalDevices[i]);
+        if (score > bestScore) {
+            bestDeviceIndex = i;
+            bestScore = score;
+        }
+    }
+
+    if (bestScore == 0) {
+        error("No suitable physical device found");
+        goto CLEANUP;
+    }
+
+CLEANUP:
+
+    free(physicalDevices);
+    VK_ASSERT(result, "Could not pick physical device");
     return OK;
 }
 
@@ -109,7 +145,7 @@ int vulkan_renderer_init(vulkan_renderer *renderer_ptr) {
 
 void vulkan_renderer_destroy(vulkan_renderer *renderer) {
     #ifndef NDEBUG
-    vulkan_helper_destroy_debug_utils_messenger(
+    vulkan_destroy_debug_utils_messenger(
         renderer->instance,
         renderer->debugMessenger,
         NULL);

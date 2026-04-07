@@ -3,9 +3,11 @@ add_library(vulkan OBJECT)
 target_sources(vulkan
     PRIVATE
     renderer.c
-    helper/extensions.c
-    helper/layers.c
-    helper/debug_messenger.c
+    extensions.c
+    layers.c
+    debug_messenger.c
+    device.c
+    queue_family.c
     )
 
 find_package(Vulkan REQUIRED)

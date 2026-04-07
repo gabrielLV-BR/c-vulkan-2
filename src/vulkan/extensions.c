@@ -1,12 +1,12 @@
 #include "extensions.h"
 
 #include "include.h"
-#include "../../error.h"
+#include "../error.h"
 
 #include <stdlib.h>
 #include <string.h>
 
-const char ** vulkan_helper_get_required_extensions(uint32_t *extensionCount) {
+const char ** vulkan_get_required_extensions(uint32_t *extensionCount) {
     uint32_t glfwExtensionCount;
     const char **glfwExtensions;
 
@@ -33,7 +33,7 @@ const char ** vulkan_helper_get_required_extensions(uint32_t *extensionCount) {
     return extensions;
 }
 
-void vulkan_helper_print_extensions() {
+void vulkan_print_extensions() {
     uint32_t extensionPropertyCount;
     vkEnumerateInstanceExtensionProperties(NULL, &extensionPropertyCount, NULL);
 
@@ -51,7 +51,7 @@ void vulkan_helper_print_extensions() {
     free(extensionProperties);
 }
 
-bool vulkan_helper_check_required_extensions(const char **extensions, int extensionCount) {
+bool vulkan_check_required_extensions(const char **extensions, int extensionCount) {
     int i, j, found;
     uint32_t extensionPropertyCount;
     vkEnumerateInstanceExtensionProperties(NULL, &extensionPropertyCount, NULL);
