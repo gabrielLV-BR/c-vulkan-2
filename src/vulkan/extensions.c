@@ -15,7 +15,7 @@ const char ** vulkan_get_required_extensions(uint32_t *extensionCount) {
     uint32_t allExtensionsCount = glfwExtensionCount;
 
     #ifndef NDEBUG
-    allExtensionsCount ++;
+    allExtensionsCount++;
     #endif
 
     const char **extensions = malloc(sizeof(char *) * allExtensionsCount);

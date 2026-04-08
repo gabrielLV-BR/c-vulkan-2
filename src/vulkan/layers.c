@@ -36,6 +36,10 @@ bool vulkan_check_required_layers(const char **layers, int layerCount) {
     layerProperties = malloc(sizeof(VkLayerProperties) * layerPropertyCount);
     vkEnumerateInstanceLayerProperties(&layerPropertyCount, layerProperties);
 
+    for (i = 0; i < layerPropertyCount; i++) {
+        info("\tLayer supported: %s", layerProperties[i].layerName);
+    }
+
     for (i = 0; i < layerCount; i++) {
         found = 0;
         for (j = 0; j < layerPropertyCount; j++) {

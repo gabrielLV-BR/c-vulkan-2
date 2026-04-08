@@ -6,6 +6,7 @@
 
 int vulkan_get_family_indices(
     VkPhysicalDevice physicalDevice,
+    VkSurfaceKHR surface,
     queue_family_indices *indices
 ) {
     memset(indices, 0, sizeof (queue_family_indices));
@@ -23,15 +24,28 @@ int vulkan_get_family_indices(
 
     int i;
     for (i = 0; i < queueFamilyCount; i++) {
+        VkBool32 canPresent;
+        indices->graphicsFamily = QUEUE_FAMILY_INDEX_NOT_FOUND;
+        indices->presentFamily = QUEUE_FAMILY_INDEX_NOT_FOUND;
+
         if (queueFamilyProperties->queueFlags & VK_QUEUE_GRAPHICS_BIT) {
             indices->graphicsFamily = i;
         }
 
-        if (indices->graphicsFamily != QUEUE_FAMILY_INDEX_NOT_FOUND) {
+        vkGetPhysicalDeviceSurfaceSupportKHR(physicalDevice, i, surface, &canPresent);
+
+        if (canPresent) {
+            indices->presentFamily = i;
+        }
+
+        if (indices->graphicsFamily != QUEUE_FAMILY_INDEX_NOT_FOUND
+            && indices->presentFamily != QUEUE_FAMILY_INDEX_NOT_FOUND) {
             indices->isComplete = true;
             break;
         }
     }
+
+    free(queueFamilyProperties);
 
     return OK;
 }

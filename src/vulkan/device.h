@@ -3,6 +3,6 @@
 
 #include "include.h"
 
-int vulkan_rank_device_suitability(VkPhysicalDevice physicalDevice);
+int vulkan_rank_device_suitability(VkPhysicalDevice physicalDevice, VkSurfaceKHR surface);
 
 #endif // __vulkan_device_h__

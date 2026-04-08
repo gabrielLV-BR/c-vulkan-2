@@ -33,7 +33,7 @@ int main() {
 
     vulkan_renderer renderer;
 
-    if (!vulkan_renderer_init(&renderer)) {
+    if (!vulkan_renderer_init(&renderer, window)) {
         error("Error initializing vulkan renderer.");
         // theoretically we should clean up GLFW
         return -1;
